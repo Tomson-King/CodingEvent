@@ -11,6 +11,8 @@ def clear_screen():
     os.system("cls")
 
 def compiler(c_file,c_content):
+    with open(file='./main.exe',mode='w')as f:
+        f.write("")
     with open(file=c_file,mode='w')as f:
         f.write(c_content)
     ccompiler=['gcc',c_file,'-o','main']

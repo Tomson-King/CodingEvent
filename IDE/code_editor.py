@@ -45,7 +45,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
 
     font_type = None
     font_size = 32
-    Q_font_size = 25
+    Q_font_size = 36
     font_colour = (255, 255, 255)
     text = pygame.font.Font(font_type, font_size)
     Q_text = pygame.font.Font(font_type, Q_font_size)

@@ -2,14 +2,18 @@
     "codes": {
         "code_1": {
             "Question": [
-                ""
+                "Hello This is The Questions"
             ],
-            "lang": "c",
+            "lang": "py",
             "code": [
-                ""
+                "#include <stdio.h>",
+                "",
+                "int main(){",
+                "printf(\"hi\");",
+                "}"
             ],
             "start": 0,
-            "current": 0,
+            "current": 2,
             "cursor_pos": 0
         },
         "code_2": {
@@ -18,11 +22,11 @@
             ],
             "lang": "py",
             "code": [
-                ""
+                "print(\"hi\")"
             ],
             "start": 0,
             "current": 0,
-            "cursor_pos": 0
+            "cursor_pos": 11
         },
         "code_3": {
             "Question": [
