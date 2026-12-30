@@ -18,7 +18,7 @@
         },
         "code_2": {
             "Question": [
-                ""
+                "hello"
             ],
             "lang": "py",
             "code": [
@@ -26,7 +26,7 @@
             ],
             "start": 0,
             "current": 0,
-            "cursor_pos": 11
+            "cursor_pos": 0
         },
         "code_3": {
             "Question": [

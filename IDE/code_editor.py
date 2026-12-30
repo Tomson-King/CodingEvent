@@ -14,7 +14,20 @@ def terminal_editor():
     test_code="\n".join(code)
     return test_code
 
+def timer_sprite(pos=(20, 20), size=(160, 44), font_size=28, start_ticks=0):
+    total_secs = (pygame.time.get_ticks() - start_ticks) // 1000
+    hrs, rem = divmod(total_secs, 3600)
+    mins, secs = divmod(rem, 60)
 
+    img = pygame.Surface(size, pygame.SRCALPHA)
+    pygame.draw.rect(img, (30, 30, 40, 220), img.get_rect(), border_radius=8)
+    pygame.draw.rect(img, (180, 180, 200), img.get_rect(), 2, border_radius=8)
+
+    font = pygame.font.SysFont(None, font_size)
+    label = font.render(f"{hrs:02d}:{mins:02d}:{secs:02d}", True, (255, 255, 255))
+    img.blit(label, label.get_rect(center=img.get_rect().center))
+
+    return [(img, img.get_rect(topleft=pos))]
 def pygame_editor(screen, key, file,lang="py",selected=0):
     with open("IDE/codes.json", "r") as f:
         code_files = json.load(f)
@@ -360,7 +373,10 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
     
     for i in range(no_Q):
         screen.blit(Qbtn_text_surf[i], (10 + 8, draw_btn_rect[i].centery - Qbtn_text_surf[i].get_height() // 2))
-
+    
+    timer=timer_sprite(pos=tab_rect.topright)
+    timer=timer[0]
+    screen.blit(timer[0],timer[1])
     # Save state if modified
     if modified:
         file_data["lang"]= lang
