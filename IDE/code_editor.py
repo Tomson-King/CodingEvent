@@ -1,6 +1,6 @@
 import pygame
 import json
-
+from datetime import datetime
 
 def terminal_editor():
     print("Enter the code \n")
@@ -14,8 +14,9 @@ def terminal_editor():
     test_code="\n".join(code)
     return test_code
 
-def timer_sprite(pos=(20, 20), size=(160, 44), font_size=28, start_ticks=0):
-    total_secs = (pygame.time.get_ticks() - start_ticks) // 1000
+def timer_sprite(start_time,pos=(20, 20), size=(160, 44), font_size=28
+):
+    total_secs = int((datetime.now() - start_time).total_seconds())
     hrs, rem = divmod(total_secs, 3600)
     mins, secs = divmod(rem, 60)
 
@@ -27,8 +28,8 @@ def timer_sprite(pos=(20, 20), size=(160, 44), font_size=28, start_ticks=0):
     label = font.render(f"{hrs:02d}:{mins:02d}:{secs:02d}", True, (255, 255, 255))
     img.blit(label, label.get_rect(center=img.get_rect().center))
 
-    return [(img, img.get_rect(topleft=pos))]
-def pygame_editor(screen, key, file,lang="py",selected=0):
+    return [(img, img.get_rect(topleft=pos))],total_secs
+def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False):
     with open("IDE/codes.json", "r") as f:
         code_files = json.load(f)
 
@@ -39,7 +40,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
         "current": 0,
         "cursor_pos": 0
     })
-
+    
     code = file_data.get("code", [""])
     if not code:
         code = [""]
@@ -72,10 +73,11 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
 
     # Run button dimensions & hit-box
     btn_w, btn_h = 115, 36
-    question_rect= pygame.Rect(top_offset+5,screen.get_height()-bottom_offset+5,screen.get_width()-140-20-top_offset-10,screen.get_height()-(screen.get_height()-bottom_offset+10))
+    question_rect= pygame.Rect(top_offset+100,top_offset+5,screen.get_width()-140-20-top_offset-10,screen.get_height()-(bottom_offset+10))
     btn_rect = pygame.Rect(screen.get_width() - btn_w - 25, 10, btn_w, btn_h)
-    btn1_rect = pygame.Rect(screen.get_width()-140-20, question_rect.y, 140, 40)#py button
+    btn1_rect = pygame.Rect(screen.get_width()-140-20, question_rect.bottom - 85, 140, 40)#py button
     btn2_rect = pygame.Rect(screen.get_width()-140-20, question_rect.bottom - 40, 140, 40)#c button
+    btn3_rect = pygame.Rect(screen.get_width() - btn_w - 200 , 10, btn_w, btn_h)#submit
 
     Qbtn_w, Qbtn_h = 50, 36
     button_placement=[10,60]
@@ -103,14 +105,22 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
        
             for i in range(no_Q):
                 if Q_btn[i].collidepoint(mouse_x, mouse_y):
-                    selected=i
+                    selected= 0
+                    if print_Question:
+                        print_Question = False
+                        start_time=datetime.now()
+                    else:
+                        print_Question = True
 
             if btn_rect.collidepoint(mouse_x, mouse_y):
                 action = "RUN"
             if btn1_rect.collidepoint(mouse_x, mouse_y):
                 lang="py"
             if btn2_rect.collidepoint(mouse_x, mouse_y):
-                lang="c"    
+                lang="c"  
+            if btn3_rect.collidepoint(mouse_x, mouse_y):
+                end=True  
+
             elif mouse_y >= code_start_y:
                 clicked_line = start + ((mouse_y - code_start_y) // font_size)
                 if 0 <= clicked_line < len(code):
@@ -221,6 +231,9 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
     is_btn2_hover = btn2_rect.collidepoint(mouse_pos)
     if is_btn2_hover:
         hover = True
+    is_btn3_hover = btn3_rect.collidepoint(mouse_pos)
+    if is_btn3_hover:
+        hover = True
     is_Qbtn_hover=[False,False,False,False,False,False,False]
     for i in range(no_Q):
         if Q_btn[i].collidepoint(mouse_pos):
@@ -264,19 +277,20 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
             pygame.draw.line(screen, (255, 255, 255), (cursor_x, cursor_y + 2), (cursor_x, cursor_y + font_size - 4), 2)
 
     #--- Render Question
-    pygame.draw.rect(screen, (0,0,0), question_rect,border_radius=8)
-    for display_idx in range(len(question)):
-        y_pos = question_rect.y+5 + display_idx * Q_font_size
-        x_pos = question_rect.x+5
-        line_str = question[display_idx]
+    if print_Question:
+        pygame.draw.rect(screen, (0,0,0), question_rect,border_radius=8)
+        for display_idx in range(len(question)):
+            y_pos = question_rect.y+5 + display_idx * Q_font_size
+            x_pos = question_rect.x+5
+            line_str = question[display_idx]
 
+            
+
+            # Text content
+            text_surface = Q_text.render(line_str, True, font_colour)
+            screen.blit(text_surface, (x_pos, y_pos))
         
-
-        # Text content
-        text_surface = Q_text.render(line_str, True, font_colour)
-        screen.blit(text_surface, (x_pos, y_pos))
-    
-        # --- Render Two Additional Buttons ---
+        # --- Render Three aditional Buttons ---
     # Button 1
     btn1_hover = btn1_rect.collidepoint(mouse_pos)
     btn1_color = (46, 215, 110) if btn1_hover else (34, 197, 94)
@@ -297,6 +311,8 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
 
     btn2_text = btn_font.render("C File", True, (255, 255, 255))
     screen.blit(btn2_text, btn2_text.get_rect(center=btn2_rect.center))
+
+   
 
     # --- Render Top Toolbar Header ---
     pygame.draw.rect(screen, (24, 24, 28), (0, 0, screen.get_width(), top_offset))
@@ -343,6 +359,17 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
     pygame.draw.polygon(screen, (255, 255, 255), triangle_points)
     screen.blit(btn_text_surf, (icon_x + 10 + 8, draw_btn_rect.centery - btn_text_surf.get_height() // 2))
     
+
+     #submit 
+    btn3_hover = btn3_rect.collidepoint(mouse_pos)
+    btn3_color = (46, 215, 110) if btn3_hover else (34, 197, 94)
+
+    pygame.draw.rect(screen, btn3_color, btn3_rect, border_radius=8)
+    pygame.draw.rect(screen, (74, 222, 128), btn3_rect, 1, border_radius=8)
+
+    btn3_text = btn_font.render("Submit", True, (255, 255, 255))
+    screen.blit(btn3_text, btn3_text.get_rect(center=btn3_rect.center))
+
     #question buttons
     Qbtn_color =[]    
     Qborder_color = []
@@ -372,19 +399,21 @@ def pygame_editor(screen, key, file,lang="py",selected=0):
         pygame.draw.rect(screen, Qborder_color[i], draw_btn_rect[i], width=1, border_radius=8)
     
     for i in range(no_Q):
+        
         screen.blit(Qbtn_text_surf[i], (10 + 8, draw_btn_rect[i].centery - Qbtn_text_surf[i].get_height() // 2))
     
-    timer=timer_sprite(pos=tab_rect.topright)
+    timer,time=timer_sprite(start_time,pos=tab_rect.topright)
     timer=timer[0]
     screen.blit(timer[0],timer[1])
     # Save state if modified
+    file_data["timer"] = time
     if modified:
         file_data["lang"]= lang
         file_data["code"] = code
         file_data["current"] = current
         file_data["cursor_pos"] = cursor_pos
         file_data["start"] = start
-        with open("IDE/codes.json", "w") as f:
+    with open("IDE/codes.json", "w") as f:
             json.dump(code_files, f, indent=4)
     result=(code, action)
-    return  result , lang , selected
+    return  result , lang , selected , print_Question 

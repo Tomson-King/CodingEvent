@@ -34,6 +34,7 @@ def pygame_display():
 
     running = True
     selected=0
+    print_Question = True
     files = ["code_1", "code_2", "code_3", "code_4", "code_5", "code_6"]
     while running:
         screen.fill((18, 18, 20))
@@ -75,7 +76,8 @@ def pygame_display():
                         key = event.unicode
         
         file=files[selected]
-        result ,lang ,selected= pygame_editor(screen, key, file,lang,selected)
+        
+        result ,lang ,selected,print_Question= pygame_editor(screen, key, file,lang,selected,print_Question)
         if isinstance(result, tuple):
             code, action = result
         else:

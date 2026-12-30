@@ -6,15 +6,14 @@
             ],
             "lang": "py",
             "code": [
-                "#include <stdio.h>",
-                "",
-                "int main(){",
-                "printf(\"hi\");",
-                "}"
+                "g=input(\"enter\")",
+                "print(g)",
+                ""
             ],
             "start": 0,
-            "current": 2,
-            "cursor_pos": 0
+            "current": 0,
+            "cursor_pos": 0,
+            "timer": 0
         },
         "code_2": {
             "Question": [
