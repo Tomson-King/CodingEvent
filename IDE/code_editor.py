@@ -16,7 +16,7 @@ def terminal_editor():
 
 def timer_sprite(start_time,pos=(20, 20), size=(160, 44), font_size=28
 ):
-    total_secs = int((datetime.now() - start_time).total_seconds())
+    total_secs = int((int(datetime.now()) - start_time).total_seconds())
     hrs, rem = divmod(total_secs, 3600)
     mins, secs = divmod(rem, 60)
 
@@ -29,7 +29,7 @@ def timer_sprite(start_time,pos=(20, 20), size=(160, 44), font_size=28
     img.blit(label, label.get_rect(center=img.get_rect().center))
 
     return [(img, img.get_rect(topleft=pos))],total_secs
-def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False):
+def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,start_timer=0):
     with open("IDE/codes.json", "r") as f:
         code_files = json.load(f)
 
@@ -49,7 +49,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False)
     cursor_pos = file_data.get("cursor_pos", 0)
     start = file_data.get("start", 0)
     question = file_data.get("Question", [""])
-
+    end=False
     # Clean any legacy trailing cursor underscores
     if current < len(code) and code[current].endswith('_') and cursor_pos == len(code[current]) - 1:
         code[current] = code[current][:-1]
@@ -87,7 +87,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False)
         Q_btn.append( pygame.Rect(button_placement[0],button_placement[1]+(i*(2*Qbtn_h)), Qbtn_w, Qbtn_h))
 
    
-
+    start_time=False
     action = None
     modified = False
 
@@ -108,7 +108,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False)
                     selected= 0
                     if print_Question:
                         print_Question = False
-                        start_time=datetime.now()
+                        start_time=True
                     else:
                         print_Question = True
 
@@ -401,12 +401,17 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False)
     for i in range(no_Q):
         
         screen.blit(Qbtn_text_surf[i], (10 + 8, draw_btn_rect[i].centery - Qbtn_text_surf[i].get_height() // 2))
-    
-    timer,time=timer_sprite(start_time,pos=tab_rect.topright)
-    timer=timer[0]
-    screen.blit(timer[0],timer[1])
-    # Save state if modified
-    file_data["timer"] = time
+    if start_time:
+        start_timer=datetime.now()
+        file_data["timer"] = int(start_timer)
+        file_data["time"] = 0
+    if (file_data["time"] == 0 ):
+        timer,time=timer_sprite(file_data["timer"] ,pos=tab_rect.topright)
+        timer=timer[0]
+        screen.blit(timer[0],timer[1])
+        if end:
+            file_data["timer"] = time
+        # Save state if modified
     if modified:
         file_data["lang"]= lang
         file_data["code"] = code
@@ -416,4 +421,4 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False)
     with open("IDE/codes.json", "w") as f:
             json.dump(code_files, f, indent=4)
     result=(code, action)
-    return  result , lang , selected , print_Question 
+    return  result , lang , selected , print_Question ,start_timer

@@ -13,67 +13,8 @@
             "start": 0,
             "current": 0,
             "cursor_pos": 0,
-            "timer": 0
-        },
-        "code_2": {
-            "Question": [
-                "hello"
-            ],
-            "lang": "py",
-            "code": [
-                "print(\"hi\")"
-            ],
-            "start": 0,
-            "current": 0,
-            "cursor_pos": 0
-        },
-        "code_3": {
-            "Question": [
-                ""
-            ],
-            "lang": "py",
-            "code": [
-                ""
-            ],
-            "start": 0,
-            "current": 0,
-            "cursor_pos": 0
-        },
-        "code_4": {
-            "Question": [
-                ""
-            ],
-            "lang": "py",
-            "code": [
-                ""
-            ],
-            "start": 0,
-            "current": 0,
-            "cursor_pos": 0
-        },
-        "code_5": {
-            "Question": [
-                ""
-            ],
-            "lang": "py",
-            "code": [
-                ""
-            ],
-            "start": 0,
-            "current": 0,
-            "cursor_pos": 0
-        },
-        "code_6": {
-            "Question": [
-                ""
-            ],
-            "lang": "c",
-            "code": [
-                ""
-            ],
-            "start": 0,
-            "current": 0,
-            "cursor_pos": 0
+            "timer": 0,
+            "time": 0
         }
     }
 }
