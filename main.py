@@ -36,6 +36,7 @@ def pygame_display():
     selected=0
     print_Question = True
     start_timer=0
+    time=0
     files = ["code_1", "code_2", "code_3", "code_4", "code_5", "code_6"]
     while running:
         screen.fill((18, 18, 20))
@@ -76,9 +77,9 @@ def pygame_display():
                     if event.unicode and event.unicode.isprintable():
                         key = event.unicode
         
-        file=files[selected]
+        file="test"
         
-        result ,lang ,selected,print_Question,start_timer= pygame_editor(screen, key, file,lang,selected,print_Question,start_timer)
+        result ,lang ,selected,print_Question,start_timer,time= pygame_editor(screen, key, file,lang,selected,print_Question,start_timer,time)
         if isinstance(result, tuple):
             code, action = result
         else:
@@ -114,4 +115,4 @@ if __name__ == "__main__":
             clear_screen()
             code_runner(file, lang, test_code)
             clear_screen()
-            print(lang)
+

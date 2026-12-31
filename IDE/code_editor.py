@@ -16,7 +16,8 @@ def terminal_editor():
 
 def timer_sprite(start_time,pos=(20, 20), size=(160, 44), font_size=28
 ):
-    total_secs = int((int(datetime.now()) - start_time).total_seconds())
+    
+    total_secs = int(datetime.now().timestamp() - start_time)
     hrs, rem = divmod(total_secs, 3600)
     mins, secs = divmod(rem, 60)
 
@@ -29,7 +30,7 @@ def timer_sprite(start_time,pos=(20, 20), size=(160, 44), font_size=28
     img.blit(label, label.get_rect(center=img.get_rect().center))
 
     return [(img, img.get_rect(topleft=pos))],total_secs
-def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,start_timer=0):
+def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,start_timer=0,time=0):
     with open("IDE/codes.json", "r") as f:
         code_files = json.load(f)
 
@@ -40,7 +41,6 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
         "current": 0,
         "cursor_pos": 0
     })
-    
     code = file_data.get("code", [""])
     if not code:
         code = [""]
@@ -48,7 +48,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
     current = file_data.get("current", 0)
     cursor_pos = file_data.get("cursor_pos", 0)
     start = file_data.get("start", 0)
-    question = file_data.get("Question", [""])
+    requirements =[ file_data.get("Requirement1", [""]),file_data.get("Requirement2", [""])]
     end=False
     # Clean any legacy trailing cursor underscores
     if current < len(code) and code[current].endswith('_') and cursor_pos == len(code[current]) - 1:
@@ -81,11 +81,18 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
 
     Qbtn_w, Qbtn_h = 50, 36
     button_placement=[10,60]
-    no_Q=6
+    no_Q=2
     Q_btn =[]
     for i in range(no_Q):
-        Q_btn.append( pygame.Rect(button_placement[0],button_placement[1]+(i*(2*Qbtn_h)), Qbtn_w, Qbtn_h))
-
+        if(i==0):
+            Q_btn.append( pygame.Rect(button_placement[0],button_placement[1]+(i*(2*Qbtn_h)), Qbtn_w, Qbtn_h))
+        else:
+            if(file_data["submit"]==0 and file_data["timer"] != 0):
+                if(time>i*60):
+                    Q_btn.append( pygame.Rect(button_placement[0],button_placement[1]+(i*(2*Qbtn_h)), Qbtn_w, Qbtn_h))
+        if(i>0 and file_data["submit"]==1):
+            Q_btn.append( pygame.Rect(button_placement[0],button_placement[1]+(i*(2*Qbtn_h)), Qbtn_w, Qbtn_h))
+    no_Q=len(Q_btn)
    
     start_time=False
     action = None
@@ -105,10 +112,11 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
        
             for i in range(no_Q):
                 if Q_btn[i].collidepoint(mouse_x, mouse_y):
-                    selected= 0
+                    selected= i
                     if print_Question:
                         print_Question = False
-                        start_time=True
+                        if (file_data["timer"]==0):
+                            start_time=True
                     else:
                         print_Question = True
 
@@ -120,6 +128,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
                 lang="c"  
             if btn3_rect.collidepoint(mouse_x, mouse_y):
                 end=True  
+                
 
             elif mouse_y >= code_start_y:
                 clicked_line = start + ((mouse_y - code_start_y) // font_size)
@@ -174,44 +183,45 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
             cursor_pos = len(code[current])
 
         # --- Editing / Deleting ---
-        elif key == pygame.K_BACKSPACE:
-            if cursor_pos > 0:
+        if(file_data["submit"]==0):
+            if key == pygame.K_BACKSPACE:
+                if cursor_pos > 0:
+                    line = code[current]
+                    code[current] = line[:cursor_pos - 1] + line[cursor_pos:]
+                    cursor_pos -= 1
+                elif current > 0:
+                    prev_len = len(code[current - 1])
+                    curr_line = code.pop(current)
+                    current -= 1
+                    code[current] += curr_line
+                    cursor_pos = prev_len
+
+            elif key == pygame.K_DELETE:
                 line = code[current]
-                code[current] = line[:cursor_pos - 1] + line[cursor_pos:]
-                cursor_pos -= 1
-            elif current > 0:
-                prev_len = len(code[current - 1])
-                curr_line = code.pop(current)
-                current -= 1
-                code[current] += curr_line
-                cursor_pos = prev_len
+                if cursor_pos < len(line):
+                    code[current] = line[:cursor_pos] + line[cursor_pos + 1:]
+                elif current < len(code) - 1:
+                    next_line = code.pop(current + 1)
+                    code[current] += next_line
 
-        elif key == pygame.K_DELETE:
-            line = code[current]
-            if cursor_pos < len(line):
-                code[current] = line[:cursor_pos] + line[cursor_pos + 1:]
-            elif current < len(code) - 1:
-                next_line = code.pop(current + 1)
-                code[current] += next_line
+            elif key == pygame.K_RETURN:
+                line = code[current]
+                code[current] = line[:cursor_pos]
+                code.insert(current + 1, line[cursor_pos:])
+                current += 1
+                cursor_pos = 0
 
-        elif key == pygame.K_RETURN:
-            line = code[current]
-            code[current] = line[:cursor_pos]
-            code.insert(current + 1, line[cursor_pos:])
-            current += 1
-            cursor_pos = 0
+            elif key == pygame.K_TAB:
+                spaces = "    "
+                line = code[current]
+                code[current] = line[:cursor_pos] + spaces + line[cursor_pos:]
+                cursor_pos += len(spaces)
 
-        elif key == pygame.K_TAB:
-            spaces = "    "
-            line = code[current]
-            code[current] = line[:cursor_pos] + spaces + line[cursor_pos:]
-            cursor_pos += len(spaces)
-
-        # --- Character Input ---
-        elif isinstance(key, str) and key.isprintable():
-            line = code[current]
-            code[current] = line[:cursor_pos] + key + line[cursor_pos:]
-            cursor_pos += len(key)
+            # --- Character Input ---
+            elif isinstance(key, str) and key.isprintable():
+                line = code[current]
+                code[current] = line[:cursor_pos] + key + line[cursor_pos:]
+                cursor_pos += len(key)
 
     # Scroll adjustment to keep cursor in view
     if current < start:
@@ -279,10 +289,10 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
     #--- Render Question
     if print_Question:
         pygame.draw.rect(screen, (0,0,0), question_rect,border_radius=8)
-        for display_idx in range(len(question)):
+        for display_idx in range(len(requirements[selected])):
             y_pos = question_rect.y+5 + display_idx * Q_font_size
             x_pos = question_rect.x+5
-            line_str = question[display_idx]
+            line_str = requirements[selected][display_idx]
 
             
 
@@ -389,7 +399,7 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
     Qbtn_font = pygame.font.Font(None, 22)
     Qbtn_text_surf=[]
     for i in range(no_Q):
-        Qbtn_text_surf.append(Qbtn_font.render(f"Q{i+1}", True, (255, 255, 255)))
+        Qbtn_text_surf.append(Qbtn_font.render(f"REQ{i+1}", True, (255, 255, 255)))
 
 
     draw_btn_rect=[]        
@@ -398,27 +408,31 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
         pygame.draw.rect(screen, Qbtn_color[i], draw_btn_rect[i], border_radius=8)
         pygame.draw.rect(screen, Qborder_color[i], draw_btn_rect[i], width=1, border_radius=8)
     
-    for i in range(no_Q):
-        
-        screen.blit(Qbtn_text_surf[i], (10 + 8, draw_btn_rect[i].centery - Qbtn_text_surf[i].get_height() // 2))
-    if start_time:
-        start_timer=datetime.now()
+    
+    if (start_time== True and file_data["submit"]==0):
+        start_timer=datetime.now().timestamp()
         file_data["timer"] = int(start_timer)
         file_data["time"] = 0
-    if (file_data["time"] == 0 ):
+    if (file_data["time"] == 0 and file_data["submit"]==0):
         timer,time=timer_sprite(file_data["timer"] ,pos=tab_rect.topright)
         timer=timer[0]
         screen.blit(timer[0],timer[1])
         if end:
-            file_data["timer"] = time
-        # Save state if modified
+            file_data["time"] = time
+            file_data["timer"] = 0
+            file_data["submit"] = 1
+    
+    for i in range(no_Q):
+            screen.blit(Qbtn_text_surf[i], (10 + 8, draw_btn_rect[i].centery - Qbtn_text_surf[i].get_height() // 2))
+      # Save state if modified
     if modified:
-        file_data["lang"]= lang
+        if(file_data["submit"]==0):
+            file_data["lang"]= lang
         file_data["code"] = code
         file_data["current"] = current
         file_data["cursor_pos"] = cursor_pos
         file_data["start"] = start
     with open("IDE/codes.json", "w") as f:
             json.dump(code_files, f, indent=4)
-    result=(code, action)
-    return  result , lang , selected , print_Question ,start_timer
+    result=(file_data["code"], action)
+    return  result , lang , selected , print_Question ,start_timer,time
