@@ -2,21 +2,24 @@
     "codes": {
         "test": {
             "Requirement1": [
-                "Hello This is The Questions"
+                "Trapping Rain Water\n\nPhase1 \n\nProblem Statement \n\u200bImagine a row of vertical bars (like a skyline or walls) standing side by side, where each bar has a width of 1 and a height given by a\n Python list of non-negative integers called height.\n\n\u200bWhen it rains heavily, water collects in the valleys (gaps) between taller bars. Water cannot stay on top of the tallest bars or spill past the\n left/right edges\u2014it is only trapped where there is a taller bar somewhere on the left and a taller bar somewhere on the right.\n\n\u200bYour task: Write a Python code that calculates and returns the total units of rainwater trapped between the bars.\n\nAt any position i, the water trapped directly above bar i depends on two things:\n\nThe tallest bar to its left (max_left)\nThe tallest bar to its right (max_right)\nWater fills up to the shorter of those two walls\n\nRead the heights of the bars from the user as a single list of non-negative integers ( for example, [0 ,1, 0 ,2 ,1, 0, 1, 3 ,2, 1 ,2 ,1 ] )\n\nConstraints\n1 <= len(height) <= 20\n0 <= height[i] <= 10 , where height is the user inputs list.\n\nKey Sample Cases:\n[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1] \u2192 6\n[4, 2, 0, 3, 2, 5] \u2192 9\n[5, 1, 0, 5, 1, 1, 3] \u2192 13\n[3, 0, 2, 0, 4] \u2192 7\n[1, 2, 3, 4] \u2192 0"
             ],
             "Requirement2": [
                 "Hello This is The Question 2"
             ],
             "lang": "py",
             "code": [
-                ""
+                "bar=list(map(int(input(\"Enter the elements of the list\").split()))",
+                "for i in bar:",
+                "    ",
+                "    "
             ],
             "start": 0,
             "current": 0,
             "cursor_pos": 0,
             "timer": 0,
-            "time": 1,
-            "submit": 0
+            "time": 1414,
+            "submit": 1
         }
     }
 }
