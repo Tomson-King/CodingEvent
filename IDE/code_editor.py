@@ -206,10 +206,15 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
 
             elif key == pygame.K_RETURN:
                 line = code[current]
-                code[current] = line[:cursor_pos]
-                code.insert(current + 1, line[cursor_pos:])
+                left = line[:cursor_pos]
+                right = line[cursor_pos:]
+                indent = left[:len(left) - len(left.lstrip(" \t"))]
+                if left.rstrip().endswith((":", "{", "(", "[")):
+                    indent += "    "
+                code[current] = left
+                code.insert(current + 1, indent + right)
                 current += 1
-                cursor_pos = 0
+                cursor_pos = len(indent)
 
             elif key == pygame.K_TAB:
                 spaces = "    "
@@ -264,6 +269,31 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
         pass
 
 
+    # --- Bracket Color Coding ---
+    bracket_palette = [
+        (255, 215, 0),    # Gold
+        (218, 112, 214),  # Orchid
+        (0, 229, 255),    # Cyan
+        (255, 165, 0),    # Orange
+        (124, 252, 0),    # Lawn Green
+    ]
+    unmatched_bracket_color = (255, 70, 70)
+    bracket_pairs = {")": "(", "]": "[", "}": "{"}
+    bracket_colors = {}
+    bracket_stack = []
+    for l_idx, l_str in enumerate(code):
+        for c_idx, ch in enumerate(l_str):
+            if ch in "([{":
+                color = bracket_palette[len(bracket_stack) % len(bracket_palette)]
+                bracket_stack.append((ch, color))
+                bracket_colors[(l_idx, c_idx)] = color
+            elif ch in ")]}":
+                if bracket_stack and bracket_stack[-1][0] == bracket_pairs[ch]:
+                    _, color = bracket_stack.pop()
+                    bracket_colors[(l_idx, c_idx)] = color
+                else:
+                    bracket_colors[(l_idx, c_idx)] = unmatched_bracket_color
+
     # --- Render Code Lines ---
     for display_idx, line_idx in enumerate(range(start, min(len(code), start + no_lines))):
         y_pos = code_start_y + display_idx * font_size
@@ -273,9 +303,18 @@ def pygame_editor(screen, key, file,lang="py",selected=0,print_Question = False,
         line_num = text.render(str(line_idx + 1), True, (90, 90, 95))
         screen.blit(line_num, (line_num_x, y_pos))
 
-        # Text content
-        text_surface = text.render(line_str, True, font_colour)
-        screen.blit(text_surface, (text_x_offset, y_pos))
+        # Text content with bracket color coding
+        seg_start = 0
+        while seg_start < len(line_str):
+            seg_color = bracket_colors.get((line_idx, seg_start), font_colour)
+            seg_end = seg_start + 1
+            while seg_end < len(line_str) and bracket_colors.get((line_idx, seg_end), font_colour) == seg_color:
+                seg_end += 1
+            seg_text = line_str[seg_start:seg_end]
+            seg_x = text_x_offset + text.size(line_str[:seg_start])[0]
+            text_surface = text.render(seg_text, True, seg_color)
+            screen.blit(text_surface, (seg_x, y_pos))
+            seg_start = seg_end
 
     # --- Render Cursor ---
     if start <= current < start + no_lines:

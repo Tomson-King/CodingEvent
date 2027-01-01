@@ -9,17 +9,16 @@
             ],
             "lang": "py",
             "code": [
-                "bar=list(map(int(input(\"Enter the elements of the list\").split()))",
-                "for i in bar:",
+                "for i in range((int10))((((((((((((((((((((((((",
                 "    ",
                 "    "
             ],
             "start": 0,
             "current": 0,
-            "cursor_pos": 0,
-            "timer": 0,
-            "time": 1414,
-            "submit": 1
+            "cursor_pos": 47,
+            "timer": 1798783931,
+            "time": 0,
+            "submit": 0
         }
     }
 }
